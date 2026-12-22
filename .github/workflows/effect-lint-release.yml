@@ -112,8 +112,10 @@ jobs:
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/effect-lint.artifactbundle.zip"
+          downloaded="$RUNNER_TEMP/effect-lint.downloaded.zip"
           checksum="$(shasum -a 256 "$archive" | cut -d ' ' -f 1)"
           gh release create "effect-lint-$KEY" "$archive" --target "$GITHUB_SHA" \
             --title "effect-lint ${KEY:0:12}" \
             --notes "Prebuilt \`effect-lint\` for Apple silicon, macOS 15 or later. SHA-256: \`$checksum\`"
-          curl -fsSL "$URL" | shasum -a 256 | grep -q "^$checksum "
+          curl -fsSL --retry 5 --retry-all-errors --retry-max-time 60 -o "$downloaded" "$URL"
+          test "$(shasum -a 256 "$downloaded" | cut -d ' ' -f 1)" = "$checksum"
