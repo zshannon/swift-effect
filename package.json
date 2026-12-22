@@ -1,0 +1,13 @@
+{
+  "name": "@crayon/swift-effect",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:swift": "node ../../scripts/apple-tools/swift build -c release --package-path ../florge --multiroot-data-file ../packages.xcworkspace --force-resolved-versions --product EffectSwift",
+    "clean:swift": "node ../../scripts/apple-tools/swift package clean",
+    "format:swift": "cd ../.. && mint run SwiftFormat swift/swift-effect",
+    "lint:effect-swift": "bun lint-effect.mjs",
+    "lint:swift": "cd ../.. && mint run SwiftFormat --lint swift/swift-effect",
+    "test:swift": "bash -c 'if [ \"$#\" -eq 0 ]; then set -- --filter EffectSwift; fi; exec node ../../scripts/apple-tools/swift test --package-path ../florge --multiroot-data-file ../packages.xcworkspace --force-resolved-versions \"$@\"' effect-swift-tests"
+  }
+}

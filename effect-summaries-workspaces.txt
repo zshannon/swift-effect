@@ -1,0 +1,44 @@
+# EffectSwift summaries v2
+pipe FlickFlightPipeline [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp] R=∅ E=Never
+pipe WorkspaceGridPipeline [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp] R=∅ E=Never
+pipe WorkspaceSplitPipeline [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp] R=∅ E=Never
+stage FlickFlightPipeline.Scan(\.motion) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan(\.motion)] R=∅ E=Never
+stage FlickFlightPipeline.Scan(\.shown) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan(\.shown)] R=∅ E=Never
+stage FlickFlightPipeline.Scan(\.target) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan(\.target)] R=∅ E=Never
+stage FlickFlightPipeline.Scan.initial(\.motion) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan.initial(\.motion)] R=∅ E=Never
+stage FlickFlightPipeline.Scan.initial(\.shown) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan.initial(\.shown)] R=∅ E=Never
+stage FlickFlightPipeline.Scan.initial(\.target) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan.initial(\.target)] R=∅ E=Never
+stage WorkspaceGridPipeline.Effect(on: \.scroll) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Effect(on: \.scroll)] R=∅ E=Never
+stage WorkspaceGridPipeline.Event(\.cancelScroll) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Event(\.cancelScroll)] R=∅ E=Never
+stage WorkspaceGridPipeline.Input.initial(\.scrollOffset) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Input.initial(\.scrollOffset)] R=∅ E=Never
+stage WorkspaceGridPipeline.Output(\.measurements) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Output(\.measurements)] R=∅ E=Never
+stage WorkspaceGridPipeline.Output(\.offset) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Output(\.offset)] R=∅ E=Never
+stage WorkspaceGridPipeline.Scan(\.anchor) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Scan(\.anchor)] R=∅ E=Never
+stage WorkspaceGridPipeline.Scan(\.frames) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Scan(\.frames)] R=∅ E=Never
+stage WorkspaceGridPipeline.Scan.initial(\.anchor) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Scan.initial(\.anchor)] R=∅ E=Never
+stage WorkspaceGridPipeline.Scan.initial(\.frames) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Scan.initial(\.frames)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Event(\.mountedReading) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Event(\.mountedReading)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Input.initial(\.corners) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Input.initial(\.corners)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Map(\.layout) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Map(\.layout)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Output(\.split) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Output(\.split)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan(\.admission) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.admission)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan(\.backdrops) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.backdrops)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan(\.close) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.close)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan(\.docking) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.docking)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan(\.facts) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.facts)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan(\.heights) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.heights)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan(\.overlays) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.overlays)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan(\.squeeze) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.squeeze)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan.initial(\.admission) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.admission)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan.initial(\.backdrops) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.backdrops)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan.initial(\.close) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.close)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan.initial(\.docking) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.docking)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan.initial(\.facts) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.facts)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan.initial(\.heights) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.heights)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan.initial(\.overlays) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.overlays)] R=∅ E=Never
+stage WorkspaceSplitPipeline.Scan.initial(\.squeeze) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.squeeze)] R=∅ E=Never
+symbol acquire [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore5ScopeC7acquire_7releasexxyYaYbKXE_yxYaYbKctYaKs8SendableRzlF] R=∅ E=ScopeClosedError | any Error
+symbol closure [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore5ScopeC7acquire_7releasexxyYaYbKXE_yxYaYbKctYaKs8SendableRzlF.closure] R=∅ E=any Error
+symbol sleep [Sources/EffectSwiftCore/Time.swift::s:15EffectSwiftCore8LiveTimeV5sleep3forys8DurationV_tYaKF] R=∅ E=any Error
+symbol withScope [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore9withScope6shield_xAA0E6ShieldO_xAA0E0CYaKYCXEtYaKlF] R=∅ E=any Error
+symbol withScope [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore9withScopeyxxAA0E0CYaKYCXEYaKlF] R=∅ E=any Error

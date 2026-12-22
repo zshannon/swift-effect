@@ -1,0 +1,37 @@
+# EffectSwift summaries v2
+pipe JoySheet [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests8JoySheet33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp] R=∅ E=Never
+pipe Panel [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp] R=Haptics | Parking E=Never
+stage JoySheet.Input.initial(\.hasTray) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests8JoySheet33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.JoySheet.Input.initial(\.hasTray)] R=∅ E=Never
+stage JoySheet.Output(\.showsTray) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests8JoySheet33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.JoySheet.Output(\.showsTray)] R=∅ E=Never
+stage Panel.Effect(on: \.bump) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Effect(on: \.bump)] R=Haptics E=Never
+stage Panel.Effect(on: \.wait) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Effect(on: \.wait)#1] R=Parking E=Never
+stage Panel.Effect(on: \.wait) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Effect(on: \.wait)#2] R=Parking E=Never
+stage Panel.Input.initial(\.left) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Input.initial(\.left)] R=∅ E=Never
+stage Panel.Input.initial(\.right) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Input.initial(\.right)] R=∅ E=Never
+stage Panel.Input.initial(\.scopedAnswer) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Input.initial(\.scopedAnswer)] R=∅ E=Never
+stage Panel.Input.initial(\.survivorAnswer) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Input.initial(\.survivorAnswer)] R=∅ E=Never
+stage Panel.Output(\.count) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Output(\.count)] R=∅ E=Never
+stage Panel.Output(\.first) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Output(\.first)] R=∅ E=Never
+stage Panel.Output(\.scoped) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Output(\.scoped)] R=∅ E=Never
+stage Panel.Output(\.second) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Output(\.second)] R=∅ E=Never
+stage Panel.Output(\.sibling) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Output(\.sibling)] R=∅ E=Never
+stage Panel.Output(\.survived) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Output(\.survived)] R=∅ E=Never
+stage Panel.Output.animation(\.first) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Output.animation(\.first)] R=∅ E=Never
+stage Panel.Output.animation(\.sibling) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Output.animation(\.sibling)] R=∅ E=Never
+stage Panel.Scan(\.bumps) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Scan(\.bumps)] R=∅ E=Never
+stage Panel.Scan.initial(\.bumps) [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests5Panel33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp.Panel.Scan.initial(\.bumps)] R=∅ E=Never
+symbol Identified [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTestsAAV10Identified33_791411110A1A19C8A60F50E96FE32675LLyQrSiF] R=Haptics | Parking E=Never
+symbol PanelView [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests9PanelView33_791411110A1A19C8A60F50E96FE32675LLV4bodyQrvp] R=Haptics | Parking E=Never
+symbol ProvidedPanel [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTestsAAV13ProvidedPanel33_791411110A1A19C8A60F50E96FE32675LLQrvp] R=Haptics | Parking E=Never
+symbol acquire [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore5ScopeC7acquire_7releasexxyYaYbKXE_yxYaYbKctYaKs8SendableRzlF] R=∅ E=ScopeClosedError | any Error
+symbol animatedPublicationUpdatesTheHostedViewWithCoherentValues [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTestsAAV57animatedPublicationUpdatesTheHostedViewWithCoherentValuesyyYaKF] R=Haptics | Parking E=any Error
+symbol closure [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore5ScopeC7acquire_7releasexxyYaYbKXE_yxYaYbKctYaKs8SendableRzlF.closure] R=∅ E=any Error
+symbol observesOnlyOutputsTheViewReads [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTestsAAV31observesOnlyOutputsTheViewReadsyyYaKF] R=Haptics | Parking E=any Error
+symbol provisionShadowsByServiceAndSuppliesTimeBeforeFirstRender [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTestsAAV57provisionShadowsByServiceAndSuppliesTimeBeforeFirstRenderyyYaKF] R=Haptics | Parking E=any Error
+symbol replacingViewIdentityCancelsEffectsDespiteAnEscapedHandle [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTestsAAV57replacingViewIdentityCancelsEffectsDespiteAnEscapedHandleyyYaKF] R=Haptics | Parking E=any Error
+symbol resetsOnlyPresentationEffectsAndDeliversSurvivorFeedback [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTestsAAV56resetsOnlyPresentationEffectsAndDeliversSurvivorFeedbackyyYaKF] R=Haptics | Parking E=any Error
+symbol sleep [Sources/EffectSwiftCore/Time.swift::s:15EffectSwiftCore8LiveTimeV5sleep3forys8DurationV_tYaKF] R=∅ E=any Error
+symbol sleep [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTests12ObservedTime33_791411110A1A19C8A60F50E96FE32675LLV5sleep3forys8DurationV_tYaKF] R=∅ E=any Error
+symbol view [Tests/EffectSwiftTests/PipeStateTests.swift::s:16EffectSwiftTestsAAV4view33_791411110A1A19C8A60F50E96FE32675LLAA9PanelViewADLLVvp] R=Haptics | Parking E=Never
+symbol withScope [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore9withScope6shield_xAA0E6ShieldO_xAA0E0CYaKYCXEtYaKlF] R=∅ E=any Error
+symbol withScope [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore9withScopeyxxAA0E0CYaKYCXEYaKlF] R=∅ E=any Error

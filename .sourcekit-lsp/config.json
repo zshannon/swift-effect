@@ -1,0 +1,9 @@
+{
+  "swiftPM": {
+    "triple": "arm64-apple-ios18.0-simulator"
+  },
+  "fallbackBuildSystem": {
+    "cCompilerFlags": ["-target", "arm64-apple-ios18.0-simulator"],
+    "swiftCompilerFlags": ["-target", "arm64-apple-ios18.0-simulator"]
+  }
+}

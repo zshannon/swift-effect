@@ -1,0 +1,4 @@
+module CIndexStore {
+    header "ABI.h"
+    export *
+}
