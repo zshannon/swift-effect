@@ -616,9 +616,9 @@
             let generated = at(macro).filter { $0.roles.contains(.implicit) }
             if let layer = generated.first(where: { $0.symbol.name == service.name + "Layer" && $0.symbol.kind == 6 })?
                 .symbol,
-                generated
-                .contains(where: { $0.symbol.name == "requirements" && graph.owners[$0.symbol.usr] == layer.usr }),
-                generated.contains(where: { $0.symbol.name == "service" && graph.owners[$0.symbol.usr] == layer.usr })
+               generated
+                   .contains(where: { $0.symbol.name == "requirements" && graph.owners[$0.symbol.usr] == layer.usr }),
+               generated.contains(where: { $0.symbol.name == "service" && graph.owners[$0.symbol.usr] == layer.usr })
             {
                 graph.layerService[layer.usr] = service.usr
                 graph.stubTypes.insert(layer.usr)
@@ -1533,7 +1533,7 @@
                   occurrence.symbol.usr.hasPrefix("s:15EffectSwiftCore3use"),
                   let argument = call.arguments.first,
                   let service = typeRefs(argument.expression)
-                  .first(where: { $0.kind == 8 }) ?? typeRef(argument.expression) else { return nil }
+                      .first(where: { $0.kind == 8 }) ?? typeRef(argument.expression) else { return nil }
             return (service, site(token))
         }
 
@@ -1748,9 +1748,9 @@
                     if ["Store", "TestStore"].contains(name),
                        callOccurrence(call)?.symbol.usr.contains("ComposableArchitecture") == true,
                        let dependencies = call.additionalTrailingClosures
-                       .first(where: { $0.label.text == "withDependencies" })?.closure
-                       ?? call.arguments.first(where: { $0.label?.text == "withDependencies" })?.expression
-                       .as(ClosureExprSyntax.self),
+                           .first(where: { $0.label.text == "withDependencies" })?.closure
+                           ?? call.arguments.first(where: { $0.label?.text == "withDependencies" })?.expression
+                           .as(ClosureExprSyntax.self),
                        dependencies.id != child.id
                     {
                         let bootstrap = dependencies.statements.compactMap { statement -> ExprSyntax? in
@@ -1944,7 +1944,7 @@
                   callOccurrence(call)?.symbol.usr.hasPrefix("s:12Dependencies") == true,
                   callToken(call.calledExpression)?.text == "withDependencies",
                   let operation = call.additionalTrailingClosures.first(where: { $0.label.text == "operation" })?
-                  .closure,
+                      .closure,
                   operation.statements.count == 1,
                   let result = operation.statements.first?.item.as(TupleExprSyntax.self),
                   result.elements.count == tuple.elements.count else { return }

@@ -199,7 +199,7 @@
                     layers[service] = provider
                 } else if let owner = graph.witnesses[provider.layer],
                           let service = owner.keys.compactMap({ graph.requirements[$0] })
-                          .first(where: { $0 == Self.time.usr })
+                              .first(where: { $0 == Self.time.usr })
                 {
                     layers[service] = provider
                 } else if provider.layer == Self.timeLayer || isBuiltInTime(provider.layer) {
