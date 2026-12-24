@@ -16,8 +16,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
         .package(url: "https://github.com/apple/swift-async-algorithms", from: "1.1.7"),
-        .package(url: "https://github.com/apple/swift-collections", from: "1.7.7"),
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.2"),
+        .package(url: "https://github.com/apple/swift-collections", from: "1.7.8"),
+        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.27.0"),
         .package(url: "https://github.com/pointfreeco/swift-macro-testing", from: "0.7.0"),
         .package(url: "https://github.com/swiftlang/swift-syntax", from: "604.0.0"),
     ],
