@@ -22,6 +22,7 @@ stage JoySheetPipeline.Event(\.scrollStep) [../swift-joy/Sources/Joy/Sheet/Pipel
 stage JoySheetPipeline.Loop(\.fresh) [../swift-joy/Sources/Joy/Sheet/Pipeline/JoySheetPipeline.swift::s:3Joy0A13SheetPipelineV4bodyQrvp.JoySheetPipeline.Loop(\.fresh)] R=∅ E=Never
 stage JoySheetPipeline.Output(\.barBottomPadding) [../swift-joy/Sources/Joy/Sheet/Pipeline/JoySheetPipeline.swift::s:3Joy0A13SheetPipelineV4bodyQrvp.JoySheetPipeline.Output(\.barBottomPadding)] R=∅ E=Never
 stage JoySheetPipeline.Output(\.contentBottomInset) [../swift-joy/Sources/Joy/Sheet/Pipeline/JoySheetPipeline.swift::s:3Joy0A13SheetPipelineV4bodyQrvp.JoySheetPipeline.Output(\.contentBottomInset)] R=∅ E=Never
+stage JoySheetPipeline.Output(\.isKeyboardVisible) [../swift-joy/Sources/Joy/Sheet/Pipeline/JoySheetPipeline.swift::s:3Joy0A13SheetPipelineV4bodyQrvp.JoySheetPipeline.Output(\.isKeyboardVisible)] R=∅ E=Never
 stage JoySheetPipeline.Output(\.isSheetVisible) [../swift-joy/Sources/Joy/Sheet/Pipeline/JoySheetPipeline.swift::s:3Joy0A13SheetPipelineV4bodyQrvp.JoySheetPipeline.Output(\.isSheetVisible)] R=∅ E=Never
 stage JoySheetPipeline.Output(\.keyboardHeight) [../swift-joy/Sources/Joy/Sheet/Pipeline/JoySheetPipeline.swift::s:3Joy0A13SheetPipelineV4bodyQrvp.JoySheetPipeline.Output(\.keyboardHeight)] R=∅ E=Never
 stage JoySheetPipeline.Output(\.scrollRequest) [../swift-joy/Sources/Joy/Sheet/Pipeline/JoySheetPipeline.swift::s:3Joy0A13SheetPipelineV4bodyQrvp.JoySheetPipeline.Output(\.scrollRequest)] R=∅ E=Never
@@ -223,8 +224,12 @@ symbol cover [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests0
 symbol disappearingMidDismissLandsAtRestWithoutADismissal [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests021StackPresentationNodeB0V50disappearingMidDismissLandsAtRestWithoutADismissalyyYaKF] R=∅ E=any Error
 symbol disappearingMidOpenLandsOpen [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests021StackPresentationNodeB0V024disappearingMidOpenLandsH0yyYaKF] R=∅ E=any Error
 symbol eachNodeReadsTheOutputsAboveItInTheSameTransaction [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests017StackPipelineFoldB0V032eachNodeReadsTheOutputsAboveItInI15SameTransactionyyYaKF] R=∅ E=any Error
+symbol freshProbeClearsAStaleKeyboard [../swift-joy/Tests/JoyTests/JoySheetCommitTests.swift::s:8JoyTests0a11SheetCommitB0V30freshProbeClearsAStaleKeyboardyyYaKF] R=∅ E=any Error
+symbol insetProbeReportsAHiddenKeyboard [../swift-joy/Tests/JoyTests/JoySheetCommitTests.swift::s:8JoyTests0a11SheetCommitB0V32insetProbeReportsAHiddenKeyboardyyYaKF] R=∅ E=any Error
+symbol keyboardOnAnotherScreenClearsTheKeyboard [../swift-joy/Tests/JoyTests/JoySheetCommitTests.swift::s:8JoyTests0a11SheetCommitB0V40keyboardOnAnotherScreenClearsTheKeyboardyySo18NSNotificationNameaYaKF] R=∅ E=any Error
 symbol measurementsAndTheScrollPhaseAreHeldAsGiven [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests020StackMeasurementNodeB0V43measurementsAndTheScrollPhaseAreHeldAsGivenyyYaKF] R=∅ E=any Error
 symbol openingRunsTheDeckThenTheSelectionStage [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests021StackPresentationNodeB0V022openingRunsTheDeckThenH14SelectionStageyyYaKF] R=∅ E=any Error
+symbol ownScreenKeyboardOutlastsTheProbesLayoutsAndMoves [../swift-joy/Tests/JoyTests/JoySheetCommitTests.swift::s:8JoyTests0a11SheetCommitB0V49ownScreenKeyboardOutlastsTheProbesLayoutsAndMovesyyYaKF] R=∅ E=any Error
 symbol presentationThenFreshCommitSeparately [../swift-joy/Tests/JoyTests/JoySheetCommitTests.swift::s:8JoyTests0a11SheetCommitB0V021presentationThenFreshD10Separatelyyy0A00aC16PresentationModeOYaKF] R=∅ E=any Error
 symbol progressBackToRestEndsAPresentationOnce [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests021StackPresentationNodeB0V39progressBackToRestEndsAPresentationOnceyyYaKF] R=∅ E=any Error
 symbol scrollingFollowsThePresentationsVisibility [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests023StackScrollPositionNodeB0V42scrollingFollowsThePresentationsVisibilityyyYaKF] R=∅ E=any Error
@@ -235,5 +240,6 @@ symbol theDrawnFirstFrameInterpolatesTheMutation [../swift-joy/Tests/JoyTests/St
 symbol theFirstCatalogAppliesAsIs [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests016StackCatalogNodeB0V08theFirstD11AppliesAsIsyyYaKF] R=∅ E=any Error
 symbol theFirstConfigurationReplacesNone [../swift-joy/Tests/JoyTests/StackPipelineTests.swift::s:8JoyTests022StackConfigurationNodeB0V08theFirstD12ReplacesNoneyyYaKF] R=∅ E=any Error
 symbol theRuntimeDeliversEveryTurnBeforeSendReturns [../swift-joy/Tests/JoyTests/JoySheetCommitTests.swift::s:8JoyTests0a11SheetCommitB0V44theRuntimeDeliversEveryTurnBeforeSendReturnsyyKF] R=∅ E=any Error
+symbol unanimatedKeyboardReturnsToTheGuide [../swift-joy/Tests/JoyTests/JoySheetCommitTests.swift::s:8JoyTests0a11SheetCommitB0V35unanimatedKeyboardReturnsToTheGuideyyYaKF] R=∅ E=any Error
 symbol withScope [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore9withScope6shield_xAA0E6ShieldO_xAA0E0CYaKYCXEtYaKlF] R=∅ E=any Error
 symbol withScope [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore9withScopeyxxAA0E0CYaKYCXEYaKlF] R=∅ E=any Error

@@ -1,5 +1,6 @@
 # EffectSwift summaries v2
 pipe FlickFlightPipeline [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp] R=∅ E=Never
+pipe LiveCapturePipeline [../crayon-editor/Sources/CrayonEditor/Canvas/LiveCapturePipeline.swift::s:12CrayonEditor19LiveCapturePipelineV4bodyQrvp] R=∅ E=Never
 pipe WorkspaceGridPipeline [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp] R=∅ E=Never
 pipe WorkspaceSplitPipeline [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp] R=∅ E=Never
 stage FlickFlightPipeline.Scan(\.motion) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan(\.motion)] R=∅ E=Never
@@ -8,6 +9,11 @@ stage FlickFlightPipeline.Scan(\.target) [../swift-joy/Sources/Joy/FlickPresenta
 stage FlickFlightPipeline.Scan.initial(\.motion) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan.initial(\.motion)] R=∅ E=Never
 stage FlickFlightPipeline.Scan.initial(\.shown) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan.initial(\.shown)] R=∅ E=Never
 stage FlickFlightPipeline.Scan.initial(\.target) [../swift-joy/Sources/Joy/FlickPresentation/FlickFlight.swift::s:3Joy19FlickFlightPipelineV4bodyQrvp.FlickFlightPipeline.Scan.initial(\.target)] R=∅ E=Never
+stage LiveCapturePipeline.Effect(on: \.change) [../crayon-editor/Sources/CrayonEditor/Canvas/LiveCapturePipeline.swift::s:12CrayonEditor19LiveCapturePipelineV4bodyQrvp.LiveCapturePipeline.Effect(on: \.change)] R=∅ E=Never
+stage LiveCapturePipeline.Input.initial(\.flick) [../crayon-editor/Sources/CrayonEditor/Canvas/LiveCapturePipeline.swift::s:12CrayonEditor19LiveCapturePipelineV4bodyQrvp.LiveCapturePipeline.Input.initial(\.flick)] R=∅ E=Never
+stage LiveCapturePipeline.Input.initial(\.pane) [../crayon-editor/Sources/CrayonEditor/Canvas/LiveCapturePipeline.swift::s:12CrayonEditor19LiveCapturePipelineV4bodyQrvp.LiveCapturePipeline.Input.initial(\.pane)] R=∅ E=Never
+stage LiveCapturePipeline.Map(\.mount) [../crayon-editor/Sources/CrayonEditor/Canvas/LiveCapturePipeline.swift::s:12CrayonEditor19LiveCapturePipelineV4bodyQrvp.LiveCapturePipeline.Map(\.mount)] R=∅ E=Never
+stage LiveCapturePipeline.Pairwise.of(\.change) [../crayon-editor/Sources/CrayonEditor/Canvas/LiveCapturePipeline.swift::s:12CrayonEditor19LiveCapturePipelineV4bodyQrvp.LiveCapturePipeline.Pairwise.of(\.change)] R=∅ E=Never
 stage WorkspaceGridPipeline.Effect(on: \.scroll) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Effect(on: \.scroll)] R=∅ E=Never
 stage WorkspaceGridPipeline.Event(\.cancelScroll) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Event(\.cancelScroll)] R=∅ E=Never
 stage WorkspaceGridPipeline.Input.initial(\.scrollOffset) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Input.initial(\.scrollOffset)] R=∅ E=Never
@@ -18,7 +24,6 @@ stage WorkspaceGridPipeline.Scan(\.frames) [../crayon-editor/Sources/CrayonEdito
 stage WorkspaceGridPipeline.Scan.initial(\.anchor) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Scan.initial(\.anchor)] R=∅ E=Never
 stage WorkspaceGridPipeline.Scan.initial(\.frames) [../crayon-editor/Sources/CrayonEditor/WorkspaceGridPipeline.swift::s:12CrayonEditor21WorkspaceGridPipelineV4bodyQrvp.WorkspaceGridPipeline.Scan.initial(\.frames)] R=∅ E=Never
 stage WorkspaceSplitPipeline.Event(\.mountedReading) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Event(\.mountedReading)] R=∅ E=Never
-stage WorkspaceSplitPipeline.Input.initial(\.corners) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Input.initial(\.corners)] R=∅ E=Never
 stage WorkspaceSplitPipeline.Map(\.layout) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Map(\.layout)] R=∅ E=Never
 stage WorkspaceSplitPipeline.Output(\.split) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Output(\.split)] R=∅ E=Never
 stage WorkspaceSplitPipeline.Scan(\.admission) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan(\.admission)] R=∅ E=Never
@@ -39,6 +44,7 @@ stage WorkspaceSplitPipeline.Scan.initial(\.overlays) [../crayon-editor/Sources/
 stage WorkspaceSplitPipeline.Scan.initial(\.squeeze) [../crayon-editor/Sources/CrayonEditor/WorkspaceSplitPipeline.swift::s:12CrayonEditor22WorkspaceSplitPipelineV4bodyQrvp.WorkspaceSplitPipeline.Scan.initial(\.squeeze)] R=∅ E=Never
 symbol acquire [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore5ScopeC7acquire_7releasexxyYaYbKXE_yxYaYbKctYaKs8SendableRzlF] R=∅ E=ScopeClosedError | any Error
 symbol closure [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore5ScopeC7acquire_7releasexxyYaYbKXE_yxYaYbKctYaKs8SendableRzlF.closure] R=∅ E=any Error
+symbol saveEmbedded [../crayon-editor-core/Sources/CrayonEditorCore/Snapshots/SnapshotService.swift::s:16CrayonEditorCore15SnapshotServiceV12saveEmbedded5arcId06canvasI03pngySS_SS10Foundation4DataVtYaKFZ] R=∅ E=any Error
 symbol sleep [Sources/EffectSwiftCore/Time.swift::s:15EffectSwiftCore8LiveTimeV5sleep3forys8DurationV_tYaKF] R=∅ E=any Error
 symbol withScope [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore9withScope6shield_xAA0E6ShieldO_xAA0E0CYaKYCXEtYaKlF] R=∅ E=any Error
 symbol withScope [Sources/EffectSwiftCore/WithScope.swift::s:15EffectSwiftCore9withScopeyxxAA0E0CYaKYCXEYaKlF] R=∅ E=any Error
