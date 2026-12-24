@@ -2,22 +2,24 @@ import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { copyFile, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
+import { availableParallelism } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
+import pMap from 'p-map'
 import lockfile from 'proper-lockfile'
 
 const pkg = realpathSync(import.meta.dirname)
 const repo = resolve(pkg, '../..')
 const state = join(repo, '.build-storage/apple/swift/effect-lint')
-// One SwiftPM scratch holds the checkouts, the release analyzer and every
-// indexed debug build, so dependencies are cloned and host tools built once.
-const scratch = join(state, 'build')
+const lintScratch = join(state, 'build-lint')
 const lint = join(state, 'bin/effect-lint')
 const click = join(repo, 'apps/click/apple')
-const clickScratch = join(state, 'build-click')
 const editor = join(repo, 'swift/crayon-editor')
 const joy = join(repo, 'swift/swift-joy')
 const messages = join(repo, 'swift/flick-messages')
+// `bun run test:swift` and Click's `test:swift` build the macOS modules here.
+const testScratch = join(repo, '.build-storage/apple/swift/workspace')
+const clickTestScratch = join(repo, '.build-storage/apple/swift/click')
 const clickSources = [
   join(click, 'Click/ClickWorkspacePipeline.swift'),
   join(click, 'Click/RevealWorkspace.swift'),
@@ -32,17 +34,13 @@ const workspaceSources = [
     .map(file => join(joy, 'Sources/Joy', file + '.swift')),
 ]
 const launcher = join(repo, 'scripts/apple-tools/swift')
-const workspaceLock = join(repo, 'swift/packages.xcworkspace/xcshareddata/swiftpm/Package.resolved')
 const config = join(pkg, 'effect-lint-joy.json')
-// .github/workflows/effect-lint-release.yml publishes the analyzer under the hash of these trees.
-const artifacts = 'https://artifacts.flick.fyi/tools/effect-lint'
-const linterSources = ['Package.resolved', 'Package.swift', 'Sources/CIndexStore', 'Sources/EffectSwiftLintCore', 'Sources/effect-lint']
+// swift/swift-effect/.github/workflows/effect-lint-release.yml runs in the public
+// repository, which publishes the analyzer under the hash of these trees.
+const releases = 'https://github.com/zshannon/swift-effect/releases/download'
+const linterSources = ['.github/workflows/effect-lint-release.yml', 'Package.resolved', 'Package.swift',
+  'Sources/CIndexStore', 'Sources/EffectSwiftLintCore', 'Sources/effect-lint']
   .map(path => `swift/swift-effect/${path}`)
-const workspace = join(state, 'lint.xcworkspace')
-const workspaceData = '<Workspace version="1.0"><FileRef location="group:../../../../swift/swift-effect"></FileRef>'
-  + '<FileRef location="group:../../../../swift/swift-joy"></FileRef>'
-  + '<FileRef location="group:../../../../swift/crayon-editor"></FileRef>'
-  + '<FileRef location="group:../../../../swift/flick-messages"></FileRef></Workspace>\n'
 const core = ['EffectSwiftCore', 'EffectSwiftPipe', 'EffectSwift']
 const joyPipelinePaths = /^(?:FlickPresentation\/|(?:Sheet|Slide|Stack)\/Pipeline\/|Sheet\/Systems\/|Stack\/(?:Graph\/|Stack(?:Event|Runtime)\.swift$))/
 const joyPipelineSupport = new Set([
@@ -62,20 +60,28 @@ const joyPipelineSupport = new Set([
 ])
 const effectSwiftImport = /^[ \t]*(?:@\w+(?:\([^\n]*?\))?[ \t]+)*import[ \t]+(?:\w+[ \t]+)?EffectSwift(?:Core|Pipe|Testing|TCA)?\b/m
 const validLaneNames = ['macos', 'workspaces', 'tca', 'joy', 'messages', 'click']
-const usage = 'usage: lint-effect.mjs [--build-from-source] [--update-summaries] [--runner-stats] [--lanes <names>]'
+const usage = 'usage: lint-effect.mjs [--after-tests] [--build-from-source] [--update-summaries] [--runner-stats] [--lanes <names>]'
 const env = { ...process.env, SWIFT_DETERMINISTIC_HASHING: '1' }
-const buildEnv = { ...env, APPLE_COMPILATION_CACHE: '0' }
+// The index pass replaces these outputs of a module's SwiftPM compile command.
+const buildFlags = new Set(['-c', '-cache-compile-job', '-emit-dependencies', '-emit-module', '-emit-objc-header',
+  '-enable-batch-mode', '-enable-incremental-file-hashing', '-explicit-module-build', '-incremental',
+  '-parseable-output', '-serialize-diagnostics'])
+const buildValueFlags = new Set(['-cas-path', '-cas-plugin-path', '-emit-module-path', '-emit-objc-header-path',
+  '-index-store-path', '-output-file-map', '-scanner-prefix-map', '-scanner-prefix-map-sdk',
+  '-scanner-prefix-map-toolchain'])
 const children = new Set()
 const manifests = new Map()
+let afterTests = false
 let buildFromSource = false
 let selectedLanes
 let stats = false
 let update = false
+const indexBatchSize = 12
 const staleIndex = Symbol('analyzer freshness failure')
 const started = performance.now()
 
 try {
-  ({ buildFromSource, selectedLanes, stats, update } = parseOptions(process.argv.slice(2)))
+  ({ afterTests, buildFromSource, selectedLanes, stats, update } = parseOptions(process.argv.slice(2)))
   await mkdir(state, { recursive: true })
   const unlock = await lockfile.lock(state, {
     lockfilePath: join(state, 'run.lock'),
@@ -115,7 +121,7 @@ async function runLint(reset) {
   const manifestContext = digest({
     configuration: [...configuration].filter(path => !path.endsWith('/.initialized')).sort()
       .map(path => [path, hashFile(path)]),
-    environment: Object.entries(buildEnv).filter(([name]) =>
+    environment: Object.entries(env).filter(([name]) =>
       /^(?:APPLE_|CC$|CFFIXED_USER_HOME$|CPATH$|CXX$|DEVELOPER_DIR$|DYLD_|MACOSX_DEPLOYMENT_TARGET$|SDKROOT$|SWIFT|TOOLCHAINS$|XCRUN_)/.test(name))
       .sort(([left], [right]) => left.localeCompare(right)),
     launcher: ['compiler-cache.mjs', 'storage.mjs', 'swift', 'swift.mjs', 'tuist-install.mjs', 'tuist-release.json',
@@ -124,10 +130,6 @@ async function runLint(reset) {
     platform: [process.arch, hashFile('/System/Library/CoreServices/SystemVersion.plist')],
     toolchain,
   })
-  const common = ['--package-path', pkg, '--multiroot-data-file', workspace, '--force-resolved-versions']
-  // Locals let the index resolve local functions, closures, and the values a pipe body binds.
-  const indexed = ['--enable-index-store', '-Xswiftc', '-index-include-locals']
-
   let lintBinary = buildFromSource ? undefined : await prebuiltLint()
   if (!lintBinary) {
     const status = await buildLint()
@@ -135,116 +137,72 @@ async function runLint(reset) {
     lintBinary = lint
   }
 
-  const macos = makeUnit({
-    args: [...common, '--sdk', toolchain.macos, ...indexed],
-    name: 'macos',
-    targets: [[pkg, 'EffectSwiftTests'], [editor, 'CrayonEditor'], [messages, 'FlickMessagesFeatureTests']],
-    triple: 'arm64-apple-macosx',
-  })
-  const ios = makeUnit({
-    args: [...common, '--sdk', toolchain.simulator, '--triple', 'arm64-apple-ios18.0-simulator', ...indexed],
-    name: 'ios',
-    targets: [[pkg, 'EffectSwiftTCATests'], [joy, 'JoyTests']],
-    triple: 'arm64-apple-ios-simulator',
-  })
-  const clickUnit = makeUnit({
-    args: ['--package-path', click, '--force-resolved-versions', '--sdk', toolchain.macos, ...indexed],
-    lock: join(click, 'Package.resolved'),
-    name: 'click',
-    packages: [click],
-    scratchPath: clickScratch,
-    selected: file => clickSources.includes(file),
-    targets: [[click, 'ClickTests']],
-    triple: 'arm64-apple-macosx',
-  })
-  const joySources = !selectedLanes || selectedLanes.has('joy') || selectedLanes.has('tca') ? participatingJoySources() : []
-  const allLanes = [
-    makeLane({ modules: [...core, 'EffectSwiftTests'], name: 'macos', summary: 'effect-summaries-macos.txt', unit: macos }),
+  const lanes = [
     makeLane({
-      extra: workspaceSources, modules: [...core, 'CrayonEditor', 'CrayonEditorCore', 'Joy'],
-      name: 'workspaces', summary: 'effect-summaries-workspaces.txt', unit: macos,
-    }),
-    makeLane({ modules: ['EffectSwiftTCA', 'EffectSwiftTCATests'], name: 'tca', summary: 'effect-summaries-tca.txt', unit: ios }),
-    makeLane({ extra: joySources, modules: [...core, 'Joy', 'JoyTests'], name: 'joy', summary: 'effect-summaries.txt', unit: ios }),
-    makeLane({
-      extra: [messages], modules: [...core, 'FlickMessagesFeature', 'FlickMessagesFeatureTests'],
-      name: 'messages', summary: 'effect-summaries-messages.txt', unit: macos,
+      modules: [...core, 'EffectSwiftTests'], name: 'macos', root: pkg,
+      summary: 'effect-summaries-macos.txt', target: 'EffectSwiftTests',
     }),
     makeLane({
-      extra: clickSources, modules: [...core, 'ClickCore', 'ClickTests'],
-      name: 'click', summary: 'effect-summaries-click.txt', unit: clickUnit,
+      extra: workspaceSources, modules: [...core, 'CrayonEditor', 'CrayonEditorCore', 'Joy'], name: 'workspaces',
+      root: editor, summary: 'effect-summaries-workspaces.txt', target: 'CrayonEditor', tested: testScratch,
     }),
-  ]
-  const lanes = selectedLanes ? allLanes.filter(lane => selectedLanes.has(lane.name)) : allLanes
-  const activeUnits = [macos, ios, clickUnit].filter(unit => lanes.some(lane => lane.unit === unit))
-  if (activeUnits.some(unit => unit !== clickUnit)) await ensureWorkspace()
-  const contextFor = unit => digest([
-    manifestContext,
-    unit === ios ? joySources : unit === clickUnit ? clickSources : workspaceSources,
-  ])
-  const planned = await Promise.all(activeUnits.map(async unit => ({
-    inputs: await buildInputs(unit, contextFor(unit)), previous: readJSON(unit.stamp), unit,
-  })))
-  // A lane without its sealed receipt or index store cannot be proven fresh.
-  const broken = new Set(lanes.filter(lane => !existsSync(join(lane.unit.index, 'v5/units')) || !readJSON(lane.receipt)).map(lane => lane.unit))
-  const dirty = planned.filter(({ inputs, previous, unit }) => reset || broken.has(unit) || inputs.digest !== previous?.digest)
+    makeLane({
+      modules: ['EffectSwiftTCA', 'EffectSwiftTCATests'], name: 'tca', root: pkg, simulator: true,
+      summary: 'effect-summaries-tca.txt', target: 'EffectSwiftTCATests',
+    }),
+    makeLane({
+      extra: participatingJoySources(), modules: [...core, 'Joy', 'JoyTests'], name: 'joy', root: joy, simulator: true,
+      summary: 'effect-summaries.txt', target: 'JoyTests',
+    }),
+    makeLane({
+      extra: [messages], modules: [...core, 'FlickMessagesFeature', 'FlickMessagesFeatureTests'], name: 'messages',
+      root: messages, summary: 'effect-summaries-messages.txt', target: 'FlickMessagesFeatureTests', tested: testScratch,
+    }),
+    makeLane({
+      extra: clickSources, modules: [...core, 'ClickCore', 'ClickTests'], name: 'click',
+      root: click, summary: 'effect-summaries-click.txt', target: 'ClickTests', tested: clickTestScratch,
+    }),
+  ].filter(lane => !selectedLanes || selectedLanes.has(lane.name))
+  // This script holds the index flags, so an edit to it indexes every lane again.
+  const inputsFor = ({ build, sources }) =>
+    buildInputs(build, digest([manifestContext, hashFile(import.meta.filename), sources]))
+  const planned = await Promise.all(lanes.map(async lane =>
+    ({ inputs: lane.build && await inputsFor(lane), lane })))
+  // A lane without a build of its own reads the tests' modules and is always indexed again.
+  const dirty = planned.filter(({ inputs, lane }) =>
+    reset || !inputs || inputs.digest !== readJSON(lane.stamp)?.digest
+      || !existsSync(lane.receipt) || !existsSync(join(lane.index, 'store/v5/units')))
   timing('fingerprints')
   if (dirty.length) {
-    const builds = []
-    const resetScratches = new Set()
-    const dirtyScratches = new Set(dirty.map(({ unit }) => unit.scratchPath))
-    for (const scratchPath of dirtyScratches) {
-      const groupDirty = dirty.filter(({ unit }) => unit.scratchPath === scratchPath)
-      const groupPlanned = planned.filter(({ unit }) => unit.scratchPath === scratchPath)
-      const groupIncremental = !reset && groupDirty.every(({ inputs, previous, unit }) =>
-        !broken.has(unit) && canIncrement(previous, inputs, file => unit.selected(file)))
-      if (groupIncremental) {
-        for (const entry of groupDirty) builds.push({ ...entry, incremental: true })
-      } else {
-        resetScratches.add(scratchPath)
-        // Units in the same scratch share host tools and llbuild state, so a reset rebuilds that group.
-        for (const entry of groupPlanned) builds.push({ ...entry, incremental: false })
-      }
-    }
-    const allUnits = [macos, ios, clickUnit]
-    const invalidatedUnits = new Set(builds.map(({ unit }) => unit))
-    for (const scratchPath of resetScratches) {
-      await resetBuild(scratchPath)
-      for (const unit of allUnits) {
-        if (unit.scratchPath === scratchPath) invalidatedUnits.add(unit)
-      }
-      await Promise.all(
-        allLanes.filter(lane => lane.unit.scratchPath === scratchPath)
-          .flatMap(lane => [lane.receipt, lane.receipt + '.pending'])
-          .map(path => rm(path, { force: true }))
-      )
-    }
-    await Promise.all([
-      ...[...invalidatedUnits].map(unit => rm(unit.stamp, { force: true })),
-      ...allLanes
-        .filter(lane => invalidatedUnits.has(lane.unit) && !lanes.includes(lane))
-        .flatMap(lane => [lane.receipt, lane.receipt + '.pending'])
-        .map(path => rm(path, { force: true })),
-    ])
+    const dirtyLanes = dirty.map(({ lane }) => lane)
+    await Promise.all(dirtyLanes.flatMap(({ index, receipt, stamp }) => [index, receipt, receipt + '.pending', stamp])
+      .map(path => rm(path, { force: true, recursive: true })))
     await mkdir(join(state, 'lanes'), { recursive: true })
-    // Units share index stores with host tools, so every lane is captured and
-    // resealed around any build; unchanged units keep their prior receipts.
-    const captured = await analyze(['--receipt-mode', 'capture'])
-    if (captured !== 0) return captured
-    for (const { incremental, unit } of builds) {
-      for (const [, target] of unit.targets) {
-        console.error(`effect-lint: building ${unit.name} ${target}${incremental ? ' incrementally' : ''}`)
-        const status = await swiftBuild([...unit.args, '--target', target], buildEnv, unit.scratchPath)
+    const batches = []
+    for (const lane of dirtyLanes) {
+      if (lane.build) {
+        console.error(`effect-lint: building ${lane.name}`)
+        const status = await swiftBuild(lane.build.args, lane.scratch)
         if (status !== 0) return status
       }
+      batches.push(...await indexBatches(lane))
     }
-    await Promise.all(builds.map(({ inputs, unit }) =>
-      checkBuildInputs(unit, contextFor(unit), inputs)))
-    const sealed = await analyze(['--receipt-mode', 'seal'])
+    timing('builds')
+    const captured = await analyze(['--receipt-mode', 'capture'], dirtyLanes)
+    if (captured !== 0) return captured
+    const statuses = await pMap(batches, args =>
+      launch(['node', join(dirname(launcher), 'swiftc'), ...args], { ...env, APPLE_COMPILATION_CACHE: '0' }),
+    { concurrency: availableParallelism() })
+    const failed = statuses.find(status => status !== 0)
+    if (failed) return failed
+    for (const { inputs, lane } of dirty) {
+      if (inputs) checkBuildInputs(lane.name, await inputsFor(lane), inputs)
+    }
+    const sealed = await analyze(['--receipt-mode', 'seal'], dirtyLanes)
     if (sealed !== 0) return sealed
-    await Promise.all(builds.map(({ inputs, unit }) => writeJSON(unit.stamp, inputs)))
+    await Promise.all(dirty.filter(({ inputs }) => inputs).map(({ inputs, lane }) => writeJSON(lane.stamp, inputs)))
   }
-  timing('builds')
+  timing('index')
 
   if (update) {
     const status = await analyze(lane => ['--summaries', lane.summary])
@@ -254,10 +212,10 @@ async function runLint(reset) {
   timing('analysis')
   return status
 
-  async function analyze(extra) {
+  async function analyze(extra, selected = lanes) {
     let status
     try {
-      status = await runBatch(lintBinary, lanes, extra)
+      status = await runBatch(lintBinary, selected, extra)
     } catch (error) {
       if (lintBinary === lint) throw error
       console.error(`effect-lint: cannot launch the prebuilt analyzer (${error.message}); building it from source`)
@@ -265,7 +223,7 @@ async function runLint(reset) {
       status = await buildLint()
       if (status !== 0) return status
       lintBinary = lint
-      status = await runBatch(lintBinary, lanes, extra)
+      status = await runBatch(lintBinary, selected, extra)
     }
     // Only the analyzer's exit 3 means that a rebuild can restore freshness.
     return status === 3 ? staleIndex : status
@@ -275,29 +233,27 @@ async function runLint(reset) {
     const binaryStamp = join(state, 'bin/lint-binary.json')
     const binaryPrevious = readJSON(binaryStamp)
     const host = {
-      args: [...common, '--sdk', toolchain.macos, '--configuration', 'release', '--product', 'effect-lint'],
-      targets: [[pkg, 'effect-lint']],
+      args: ['--package-path', pkg, '--force-resolved-versions', '--sdk', toolchain.macos,
+        '--configuration', 'release', '--product', 'effect-lint'],
+      root: pkg,
+      target: 'effect-lint',
     }
-    const hostContext = env.APPLE_COMPILATION_CACHE === undefined
-      ? manifestContext : digest([manifestContext, env.APPLE_COMPILATION_CACHE])
-    const binaryInputs = await buildInputs(host, hostContext)
+    const binaryInputs = await buildInputs(host, manifestContext)
     const binaryMatches = binaryPrevious && optionalHash(lint) === binaryPrevious.binary
     if (!binaryMatches || binaryPrevious.inputs.digest !== binaryInputs.digest) {
       console.error('effect-lint: building host executable')
       const previous = binaryMatches ? binaryPrevious.inputs : readJSON(binaryStamp + '.pending')
       if (previous?.digest !== binaryInputs.digest &&
-          !canIncrement(previous, binaryInputs, file => file.endsWith('.swift'))) {
-        // Release products are separate from the indexed debug builds.
+          !canIncrement(previous, binaryInputs)) {
         await Promise.all(['arm64-apple-macosx/release', 'release', 'release.yaml'].map(name =>
-          rm(join(scratch, name), { force: true, recursive: true })))
+          rm(join(lintScratch, name), { force: true, recursive: true })))
       }
-      await ensureWorkspace()
       await rm(binaryStamp, { force: true })
       await writeJSON(binaryStamp + '.pending', binaryInputs)
-      const status = await swiftBuild(host.args, env)
+      const status = await swiftBuild(host.args, lintScratch)
       if (status !== 0) return status
-      await checkBuildInputs(host, hostContext, binaryInputs)
-      await copyFile(join(scratch, 'release/effect-lint'), lint + '.tmp')
+      checkBuildInputs('host', await buildInputs(host, manifestContext), binaryInputs)
+      await copyFile(join(lintScratch, 'release/effect-lint'), lint + '.tmp')
       await rename(lint + '.tmp', lint)
       await writeJSON(binaryStamp, { binary: hashFile(lint), inputs: binaryInputs })
       await rm(binaryStamp + '.pending', { force: true })
@@ -306,59 +262,83 @@ async function runLint(reset) {
     return 0
   }
 
-  async function ensureWorkspace() {
-    await mkdir(join(workspace, 'xcshareddata/swiftpm'), { recursive: true })
-    await writeIfChanged(join(workspace, 'contents.xcworkspacedata'), Buffer.from(workspaceData))
-    await writeIfChanged(join(workspace, 'xcshareddata/swiftpm/Package.resolved'), readFileSync(workspaceLock))
-  }
-
-  function makeLane({ extra = [], modules, name, summary, unit }) {
+  function makeLane({ extra = [], modules, name, root, simulator = false, summary, target, tested }) {
+    const index = join(state, 'index', name)
     const receipt = join(state, 'lanes', `${name}.receipt.json`)
+    const prebuilt = afterTests && tested
+    const sources = [pkg, ...extra]
+    const sdk = simulator
+      ? ['--sdk', toolchain.simulator, '--triple', 'arm64-apple-ios18.0-simulator'] : ['--sdk', toolchain.macos]
     return {
+      build: prebuilt ? undefined : {
+        args: ['--package-path', root, '--force-resolved-versions', ...sdk, '--target', target], root, target,
+      },
+      index,
       lintArgs: [
-        '--swift', toolchain.swift, '--config', config, '--index-store', unit.index, '--receipt', receipt,
-        ...[pkg, ...extra].flatMap(path => ['--source-root', path]),
+        '--swift', toolchain.swift, '--config', config, '--index-store', join(index, 'store'), '--receipt', receipt,
+        ...sources.flatMap(path => ['--source-root', path]),
         ...modules.flatMap(module => ['--module', module]),
       ],
+      modules,
       name,
       receipt,
-      summary: join(pkg, summary),
-      unit,
-    }
-  }
-
-  function makeUnit({
-    args,
-    lock = workspaceLock,
-    name,
-    packages = [pkg, joy, editor, messages],
-    scratchPath = scratch,
-    selected,
-    targets,
-    triple,
-  }) {
-    // Selected files are those whose index units the lanes read: an edit to
-    // anything else (a macro, a dependency) needs a full rebuild.
-    const roots = [...core, 'EffectSwiftTCA', 'EffectSwiftTCATests', 'EffectSwiftTests']
-      .flatMap(module => ['Sources', 'Tests'].map(group => join(pkg, group, module)))
-    roots.push(join(joy, 'Sources/Joy'), join(joy, 'Tests/JoyTests'))
-    roots.push(join(messages, 'Sources/FlickMessagesFeature'), join(messages, 'Tests/FlickMessagesFeatureTests'))
-    return {
-      args,
-      index: join(scratchPath, triple, 'debug/index/store'),
-      lock,
-      name,
-      packages,
-      scratchPath,
-      selected: selected ?? (file => workspaceSources.includes(file) || roots.some(root => file.startsWith(root + '/'))),
+      scratch: prebuilt || join(state, 'build', name),
+      sources,
       stamp: join(state, 'lanes', `${name}.build.json`),
-      targets,
+      summary: join(pkg, summary),
+      triple: simulator ? 'arm64-apple-ios18.0-simulator' : 'arm64-apple-macosx',
     }
   }
 }
 
-// A clean checkout of the linter sources runs the analyzer CI published under
-// the hash of their trees. Local edits, an unpublished hash, or a failed
+// SwiftPM's llbuild manifest holds the exact command that built each module.
+function compileCommands({ scratch, triple }) {
+  const manifest = join(scratch, 'debug.yaml')
+  if (!existsSync(manifest)) throw new Error(`no debug build in ${scratch}; run its test:swift first`)
+  const commands = new Map()
+  const suffix = `-${triple}-debug.module":`
+  let module
+  for (const line of readFileSync(manifest, 'utf8').split('\n')) {
+    if (line.startsWith('  "C.')) module = line.endsWith(suffix) ? line.slice('  "C.'.length, -suffix.length) : undefined
+    else if (module && line.startsWith('    args: ')) commands.set(module, JSON.parse(line.slice('    args: '.length)))
+  }
+  return commands
+}
+
+// A compiler-cache hit replays a module's objects without its index data. An
+// uncached pass over just the lane's files, without code generation, indexes them
+// in seconds against the modules that were already built.
+async function indexBatches(lane) {
+  const { index, modules, name, sources } = lane
+  const commands = compileCommands(lane)
+  await mkdir(index, { recursive: true })
+  const batches = []
+  for (const module of modules) {
+    const command = commands.get(module)
+    if (!command) throw new Error(`the ${name} lane's build has no module ${module}`)
+    const args = command.slice(1).filter((arg, position, all) =>
+      !buildFlags.has(arg) && !buildValueFlags.has(arg) && !buildValueFlags.has(all[position - 1]))
+    const files = readFileSync(args.find(arg => arg.startsWith('@')).slice(1), 'utf8').split('\n')
+      .filter(file => sources.some(source => file === source || file.startsWith(source + '/')))
+    for (let start = 0; start < files.length; start += indexBatchSize) {
+      const batch = files.slice(start, start + indexBatchSize)
+      const outputs = join(index, `${module}-${start}.json`)
+      await writeJSON(outputs, Object.fromEntries(batch.map(file =>
+        [file, { 'index-data': '/dev/null', 'index-unit-output-path': file + '.o' }])))
+      batches.push([
+        ...args, '-index-file', ...batch.flatMap(file => ['-index-file-path', file]), '-output-file-map', outputs,
+        // Locals let the index resolve local functions, closures, and the values a pipe body binds.
+        '-index-store-path', join(index, 'store'), '-index-include-locals', '-index-ignore-system-modules',
+        // Macro-generated conformances only get their witnesses, and so their index relations, during SILGen.
+        '-suppress-warnings', '-Xfrontend', '-emit-silgen',
+      ])
+    }
+  }
+  return batches
+}
+
+// A clean checkout of the linter sources runs the analyzer that the public
+// repository released under the hash of their trees. Local edits, an unpublished hash, or a failed
 // download build it from source instead.
 async function prebuiltLint() {
   const changes = spawnSync('git', ['--no-optional-locks', 'status', '--porcelain', '--untracked-files=all', '--', ...linterSources], { cwd: repo })
@@ -377,17 +357,20 @@ async function prebuiltLint() {
     console.error('effect-lint: invalid cached analyzer; building it from source')
     return
   }
-  const url = `${artifacts}/${key}/effect-lint.zip`
   const download = await mkdtemp(join(state, 'download-'))
   try {
-    // HEAD reaches R2 directly; the CDN caches a GET 404 for four hours.
-    if (!(await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(30_000) })).ok) return
-    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) })
-    if (!response.ok) return
-    await writeFile(join(download, 'effect-lint.zip'), Buffer.from(await response.arrayBuffer()))
-    const unpacked = join(download, 'unpacked')
-    if (await launch(['/usr/bin/ditto', '-x', '-k', join(download, 'effect-lint.zip'), unpacked], env)) return
-    if (!isExecutableFile(join(unpacked, 'effect-lint'))) return
+    const response = await fetch(`${releases}/effect-lint-${key}/effect-lint.artifactbundle.zip`,
+      { signal: AbortSignal.timeout(30_000) })
+    if (response.status === 404) return
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const archive = join(download, 'effect-lint.artifactbundle.zip')
+    await writeFile(archive, Buffer.from(await response.arrayBuffer()))
+    if (await launch(['/usr/bin/ditto', '-x', '-k', archive, download], env)) throw new Error('cannot unpack the release')
+    const unpacked = join(download, 'effect-lint.artifactbundle')
+    const release = readJSON(join(unpacked, 'info.json'))?.artifacts?.['effect-lint']
+    if (release?.version !== key || !isExecutableFile(join(unpacked, 'effect-lint'))) {
+      throw new Error(`the release is not effect-lint ${key}`)
+    }
     await mkdir(join(state, 'prebuilt'), { recursive: true })
     await rename(unpacked, dirname(binary))
     console.error(`effect-lint: downloaded the prebuilt analyzer ${key.slice(0, 12)}`)
@@ -472,23 +455,20 @@ async function readToolchain() {
   }
 }
 
-async function buildInputs(unit, context) {
+async function buildInputs(build, context) {
   const packagePaths = new Set()
   const roots = new Set()
   const visited = new Set()
-  const lock = unit.lock ?? workspaceLock
-  const packages = unit.packages ?? [pkg, joy, editor, messages]
-  const metadataFiles = new Set([lock])
-  // Every build resolves the packages in its workspace or root package.
-  for (const path of packages) await visitPackage(path)
-  for (const [path, name] of unit.targets ?? []) await visitTarget(path, name)
+  const metadataFiles = new Set()
+  await visitPackage(build.root)
+  await visitTarget(build.root, build.target)
   for (const path of packagePaths) {
     for (const file of manifestFiles(path)) metadataFiles.add(file)
     metadataFiles.add(join(path, 'Package.resolved'))
     collectFiles(join(path, '.swiftpm/configuration'), metadataFiles)
   }
-  context = digest({ args: unit.args, context, metadata: [...metadataFiles].sort().map(file => [file, optionalHash(file)]),
-    workspace: packages.includes(pkg) ? workspaceData : null })
+  context = digest({ args: build.args, context,
+    metadata: [...metadataFiles].sort().map(file => [file, optionalHash(file)]) })
   const sourceFiles = new Set()
   for (const root of roots) collectFiles(root, sourceFiles)
   const files = [...sourceFiles].sort().map(file => [file, hashFile(file), statSync(file).mtimeMs])
@@ -548,7 +528,7 @@ function readManifest(path, context) {
     const cached = readJSON(destination)
     if (cached) return cached
     const manifest = JSON.parse(await output(
-      ['node', launcher, 'package', '--package-path', path, '--scratch-path', directory, 'dump-package'], buildEnv,
+      ['node', launcher, 'package', '--package-path', path, '--scratch-path', directory, 'dump-package'], env,
     ))
     await writeJSON(destination, manifest)
     return manifest
@@ -585,35 +565,24 @@ function collectFiles(path, files, ancestors = new Set()) {
   ancestors.delete(physicalPath)
 }
 
-function canIncrement(previous, current, selected) {
+function canIncrement(previous, current) {
   if (!previous || previous.context !== current.context || previous.files.length !== current.files.length) return false
   // Unchanged bytes keep their products valid whatever their timestamp; only
-  // edits to selected files may rely on SwiftPM's timestamp-driven rebuild.
+  // edits to Swift files may rely on SwiftPM's timestamp-driven rebuild.
   return current.files.every(([path, hash, time], index) => {
     const [oldPath, oldHash, oldTime] = previous.files[index]
-    return path === oldPath && (hash === oldHash || (selected(path) && time > oldTime))
+    return path === oldPath && (hash === oldHash || (path.endsWith('.swift') && time > oldTime))
   })
 }
 
-async function checkBuildInputs(unit, context, expected) {
-  if ((await buildInputs(unit, context)).digest !== expected.digest) {
-    throw new Error(`inputs changed during the ${unit.name ?? 'host'} build; run the linter again`)
+function checkBuildInputs(name, current, expected) {
+  if (current.digest !== expected.digest) {
+    throw new Error(`inputs changed during the ${name} build; run the linter again`)
   }
 }
 
-async function resetBuild(directory) {
-  if (!existsSync(directory)) return
-  if (realpathSync(directory) !== directory) throw new Error(`refusing to reset a symlinked build directory: ${directory}`)
-  // Drop SwiftDriver's incremental state and llbuild's inputs together; a
-  // dependency edit with a preserved timestamp cannot reuse prior objects.
-  // Checkouts and resolution state survive.
-  await Promise.all(readdirSync(directory)
-    .filter(name => /^(?:arm64|x86_64)-apple-|^build\.db(?:-|$)|^\.?buildSystem_|^(?:debug|release)(?:\.yaml)?$|^plugin-tools\.yaml$/.test(name))
-    .map(name => rm(join(directory, name), { force: true, recursive: true })))
-}
-
-function swiftBuild(args, environment, scratchPath = scratch) {
-  return launch(['node', launcher, 'build', '--scratch-path', scratchPath, ...args], environment)
+function swiftBuild(args, scratch) {
+  return launch(['node', launcher, 'build', '--scratch-path', scratch, ...args], env)
 }
 
 function runBatch(binary, lanes, extra) {
@@ -684,10 +653,6 @@ async function writeJSON(path, value) {
   await rename(path + '.tmp', path)
 }
 
-async function writeIfChanged(path, bytes) {
-  if (!existsSync(path) || !readFileSync(path).equals(bytes)) await writeFile(path, bytes)
-}
-
 function parseOptions(argv) {
   let values
   const args = argv[0] === '--' ? argv.slice(1) : argv
@@ -696,6 +661,7 @@ function parseOptions(argv) {
       allowPositionals: false,
       args,
       options: {
+        'after-tests': { default: false, type: 'boolean' },
         'build-from-source': { default: false, type: 'boolean' },
         lanes: { multiple: true, type: 'string' },
         'runner-stats': { default: false, type: 'boolean' },
@@ -722,6 +688,7 @@ function parseOptions(argv) {
     lanes = new Set(names)
   }
   return {
+    afterTests: values['after-tests'],
     buildFromSource: values['build-from-source'],
     selectedLanes: lanes,
     stats: values['runner-stats'],
