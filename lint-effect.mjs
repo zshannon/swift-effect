@@ -26,11 +26,11 @@ const clickSources = [
   join(click, 'ClickTests/ClickWorkspacePipelineTests.swift'),
 ]
 const workspaceSources = [
-  ...['Canvas/LiveCapturePipeline', 'Collection/CollectionView', 'WorkspaceGridPipeline', 'WorkspaceSplit',
-    'WorkspaceSplitPipeline'].map(file => join(editor, 'Sources/CrayonEditor', file + '.swift')),
-  ...['Snapshots/SnapshotRenderer', 'Snapshots/SnapshotService', 'WorkspacePlacement']
+  ...['Canvas/LiveCapturePipeline', 'Collection/CollectionView', 'Collection/SelectedCanvasLayers', 'WorkspaceGridPipeline',
+    'WorkspaceSplit', 'WorkspaceSplitPipeline', 'WorkspacesView'].map(file => join(editor, 'Sources/CrayonEditor', file + '.swift')),
+  ...['Snapshots/SnapshotRenderer', 'Snapshots/SnapshotService', 'WorkspacePlacement', 'WorkspaceTree']
     .map(file => join(repo, 'swift/crayon-editor-core/Sources/CrayonEditorCore', file + '.swift')),
-  ...['FlickPresentation/FlickFlight', 'Slide/SlideBarShape', 'Slide/SlideInternals', 'Slide/SlideSupport']
+  ...['FlickPresentation/FlickFlight', 'Slide/SlideBarShape', 'Slide/SlideInternals', 'Slide/SlidePresentationPhase', 'Slide/SlideSupport']
     .map(file => join(joy, 'Sources/Joy', file + '.swift')),
 ]
 const launcher = join(repo, 'scripts/apple-tools/swift')

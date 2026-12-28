@@ -299,7 +299,9 @@
             return usr.hasPrefix("s:s5print") ||
                 (["Date", "UUID"].contains(symbol.name) || ["init()", "now"].contains(symbol.name))
                 && usr.contains("Foundation") && (usr.contains("4DateV") || usr.contains("4UUIDV"))
-                || symbol.name == "now" && usr.contains("ContinuousClock")
+                // A generated snapshot stores the turn's injected instant. Its
+                // return type also contains ContinuousClock in its USR.
+                || symbol.name == "now" && usr.contains("ContinuousClock") && !isGeneratedPipeMember(symbol)
                 || symbol.name.hasPrefix("random(") && ["s:Sa", "s:Sb", "s:Si", "s:Su", "s:s"]
                 .contains(where: usr.hasPrefix)
                 || usr == "c:objc(cs)NSUserDefaults(cpy)standardUserDefaults"

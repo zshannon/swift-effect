@@ -215,6 +215,13 @@
                 }, "Expected \(rule) for \(scope): \(result.details)")
             }
             #expect(!diagnostics.contains { $0.chain.contains("knownWitnesses") })
+            #expect(!diagnostics
+                .contains { $0.rule == "pure-ambient" && $0.chain.contains { $0.contains("Boundaries.Scan") } })
+            #expect(diagnostics
+                .contains {
+                    $0.rule == "pure-ambient" && $0.message.contains("now") && $0.chain
+                        .contains { $0.contains("Boundaries.Map") }
+                })
         }
 
         @Test
@@ -354,6 +361,7 @@
             var body: some Pipeline {
                 Input(\\.value, InputEquality.self, initial: InputEquality(value: 0))
                 Event(\\.tap)
+                Map(\\.ambient, ContinuousClock.Instant.self) { _ in ContinuousClock.now }
                 Map(\\.uptime, Double.self) { _ in ProcessInfo.processInfo.systemUptime }
                 Scan(\\.seen, Bool.self, initial: false, survives: "test") { _, turn in
                     turn.tap && turn.now == turn.now
